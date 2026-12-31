@@ -30,12 +30,9 @@ node scripts/shots3.mjs           # every screen x 2 themes x 2 locales, plus 39
 - Locale routing `/ar` and `/en`, cookie remembers a manual switch, Arabic default.
 - Real RTL: `dir`, logical properties (`ms/me/ps/pe/start/end`), mirrored chevrons.
 - App shell with sidebar, mobile drawer, language switch, signed-in user card.
-- Sign-in at `/ar/signin` and `/en/signin`, in the mode the data source is in. With Supabase
-  it is real email and password sign-in against Supabase Auth: the session lives in cookies,
-  `src/proxy.ts` refreshes it on every request and sends anonymous visitors to the screen.
-  With `SIJIL_DATA_SOURCE=mock` the screen lists three demo accounts, one click each, clearly
-  labelled as a demo with no password, and writes the chosen account into the same data seam
-  the rest of the app reads, so every screen agrees on who is signed in.
+- Sign-in at `/ar/signin` and `/en/signin`: real email and password sign-in against Supabase
+  Auth. The session lives in cookies, `src/proxy.ts` refreshes it on every request and sends
+  anonymous visitors to the screen.
 - Dashboard as the landing screen: open / overdue / closed / total counts, a donut for
   requests by status (count and share), a donut for priority, a 30-day area chart of new
   requests, the top five clients by value as horizontal bars, an assigned-to-me block, and
@@ -64,9 +61,8 @@ node scripts/shots3.mjs           # every screen x 2 themes x 2 locales, plus 39
   Next serves its own unstyled English page that ignores the chosen theme.
 - Roles enforced twice: the UI hides actions, the server action checks the role, and in
   Supabase the same matrix is RLS plus a guard trigger (see Roles below).
-- Supabase adapter live: `.env.local` points at the project and sets
-  `SIJIL_DATA_SOURCE=supabase`, so the screens read Postgres through RLS. Set
-  `SIJIL_DATA_SOURCE=mock` to run on the deterministic in-memory data instead.
+- Supabase adapter live: `.env.local` points at the project, so the screens read Postgres
+  through RLS.
 - One-click demo access on the sign-in screen: with `NEXT_PUBLIC_DEMO_ACCESS=1` the
   Supabase sign-in offers manager, employee and viewer as three buttons that sign in
   through Supabase Auth with the documented demo credentials, so a visitor sees the work
@@ -86,18 +82,16 @@ database client.
 src/lib/data/
   types.ts        domain types, one per table in the plan
   repository.ts   the SijilRepository interface (the seam)
-  index.ts        picks mock or Supabase
-  mock/           deterministic data: 40 clients, 600 requests, audit entries
-  supabase/       the real adapter: server client, joins, counts
+  index.ts        hands out the adapter
+  supabase/       the adapter: server client, joins, counts
 ```
 
-Switch to Supabase:
+Point it at a project:
 
 ```bash
 # .env.local
 NEXT_PUBLIC_SUPABASE_URL=https://<project>.supabase.co
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<publishable key>
-SIJIL_DATA_SOURCE=supabase
 ```
 
 Then run the SQL in `supabase/schema.sql`: five tables (`profiles`, `clients`, `requests`,
@@ -109,10 +103,8 @@ A project created before `closed_at` existed needs
 trigger and backfills Done rows from `updated_at`. It is one transaction, it drops nothing,
 and running it twice changes nothing.
 
-Without those values, or with `SIJIL_DATA_SOURCE=mock`, the mock runs. `/ar/signin` then
-lists the three demo accounts (manager, employee, viewer) and the choice is kept in a cookie;
-`SIJIL_DEMO_ROLE=manager|employee|viewer` is the environment override for scripts and tests,
-which have no browser to hold a cookie.
+Without those two values there is no database to read: the config check fails and every screen
+says so, instead of showing numbers that are not real.
 
 ## Roles
 
@@ -156,7 +148,7 @@ src/proxy.ts                 locale negotiation + cookie (Next 16 name for middl
 ## Supabase notes
 
 - `audit_log` is written by a database trigger inside the same transaction as the
-  change, never by the client. The mock reproduces that contract.
+  change, never by the client.
 - `audit_log` has no foreign key to `profiles` on purpose so an entry survives a
   deleted user; it stores `actor_email` as well.
 - The adapter uses `getClaims()` for identity, not `getSession()`, and a per-request
@@ -237,7 +229,7 @@ presses it six times in a row, then covers a reload and a stale prop; the old co
 
 Every key in `ar.json` was rewritten in MSA, with the same keys and the same ICU structure
 (zero / one / two / few / many / other), plus the Arabic in the components, the demo notice,
-the sign-in copy, the mock comments and descriptions and the matching `seed.sql` strings.
+the sign-in copy, the seeded comments and descriptions and the matching `seed.sql` strings.
 One term per concept: الطلبات، العملاء، المسؤول، تاريخ الاستحقاق، سجل التدقيق، السجل الزمني.
 
 ### Typography, contrast, RTL
@@ -259,8 +251,8 @@ value, so an unrelated re-render does not replay the animation, and everything i
 
 ### Revenue
 
-`getRevenue(months)` on the repository, implemented for mock and Supabase through one shared
-summariser in `src/lib/revenue.ts`, so the two paths cannot drift. Realised revenue is the
+`getRevenue(months)` on the repository, implemented in the adapter through one shared
+summariser in `src/lib/revenue.ts`, so the dashboard and the export cannot drift. Realised revenue is the
 amount on done requests; open pipeline is the amount on requests that are not closed; the
 average is over the requests that carry an amount; the chart is realised revenue per month.
 There is no cost data in the system, so nothing here is called profit.
@@ -270,7 +262,7 @@ stamps that column when the status becomes Done and clears it when the status le
 (`stamp_closed_at`), so an edit in December cannot move a January closing into December, and
 no adapter can forget to set it. A done row with no closing date, which can only be a row the
 backfill has not reached, still counts in realised revenue and in the average; it just has no
-month. The mock reproduces the same three rules.
+month.
 
 ### Identity
 

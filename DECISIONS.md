@@ -59,10 +59,10 @@ this; `next dev` did not.
 Source: nextjs.org/docs/messages/missing-suspense-with-csr-bailout
 
 ## 8. One seam for data
-`SijilRepository` in `src/lib/data/repository.ts`, a mock and a Supabase
-implementation, `getRepository()` picks from env. The mock is seeded and
-deterministic so screenshots and tests are stable, and it reproduces the audit
-contract the database trigger will provide.
+`SijilRepository` in `src/lib/data/repository.ts`, one implementation in
+`src/lib/data/supabase/`, and `getRepository()` as the only way to reach it. No
+component imports a database client, so the adapter can be replaced without
+touching a screen.
 
 ## 9. Supabase adapter
 Per-request server client from `cookies()` with `getAll`/`setAll`, identity via
@@ -88,8 +88,8 @@ would allow editing something the trail must not allow.
 Source: supabase.com/docs/guides/database/postgres/row-level-security
 
 ## 12. One Arabic normalisation, written twice and tested twice
-`src/lib/search.ts` normalises in TypeScript for the mock; `normalize_arabic()` in
-schema.sql does the same in Postgres. Requests and clients carry a stored generated
+`src/lib/search.ts` normalises in TypeScript; `normalize_arabic()` in schema.sql
+does the same in Postgres. Requests and clients carry a stored generated
 column `search_key`, normalised at write time, and the adapter filters that column
 with the term normalised in TypeScript.
 A stored column rather than `ilike` on the raw text because PostgREST filters
@@ -101,30 +101,27 @@ postgresql.org/docs/current/pgtrgm.html
 
 ## 13. Dashboard numbers come from the repository
 `getStats()` returns the counts, the per-status and per-priority breakdown and the
-assigned-to-me block, computed inside each implementation: the mock walks its
-in-memory array, the Supabase adapter runs one narrow select and aggregates in JS.
+assigned-to-me block, computed in the adapter: one narrow select, aggregated in JS.
 Eleven count queries would cost eleven round trips; a materialised view is an extra
 object to maintain at this size. The upgrade path is an RPC that groups in Postgres,
 noted in the adapter.
 
-## 14. The demo sign-in is a cookie, and it says so
-The mock data source has no auth, but the app has three roles and every screen reads
-`getCurrentUser()`. So in mock mode `/signin` lists the three demo accounts and writes the
-chosen account id into an httpOnly cookie that the mock repository reads. In Supabase mode the
-same route renders the real email/password form instead; the screen picks its form from
-`dataSource()`, so neither mode has to know about the other. It carries the **account id, not the
-role**, because a role can change while a session is open and the session should follow the
-person, not the role. The screen states twice that this is not authentication and has no
-password, and the file says what replaces it. `SIJIL_DEMO_ROLE` stays as an environment
-override for scripts and tests, which have no browser to hold a cookie.
+## 14. Sign-in is Supabase Auth, and the demo buttons are real sessions
+Every screen reads `getCurrentUser()`, so `/signin` is a real email and password form against
+Supabase Auth: the server client writes the session cookies, and the proxy refreshes them on
+every request and sends anonymous visitors to the screen. With `NEXT_PUBLIC_DEMO_ACCESS=1` the
+same screen also offers the three documented accounts as one-click buttons; they call
+`signInWithPassword` with the credentials the project already prints on screen, so a visitor
+gets a real session with a real role, not a bypass. The variable is off by default: delete it
+for a real deployment and the block disappears.
 Sources: nextjs.org/docs/app/api-reference/functions/cookies,
 supabase.com/docs/guides/auth/server-side/nextjs
 
 ## 15. Role changes: one rule, written twice
 `evaluateRoleChange()` in `src/lib/auth/roles-admin.ts` answers four things: the target exists,
 the actor has `users.manage`, the role actually changes, and demoting a manager leaves another
-manager behind. The Users screen calls it, the server action calls it, the mock repository
-calls it, and the unit tests pin it. Postgres repeats it: an RLS update policy on `profiles`
+manager behind. The Users screen calls it, the server action calls it, and the unit tests pin
+it. Postgres repeats it: an RLS update policy on `profiles`
 limited to managers, a `BEFORE UPDATE` trigger that raises `LAST_MANAGER`, and a matching
 delete trigger. A manager may change their own row through the same path, because there is no
 second path to write a role; the trigger is what stops the last one from walking out. The
@@ -219,8 +216,8 @@ Grid lines are decorative and are the one pair measured at a lower bar. Light mo
 only where it failed.
 
 ## 22. Money figures come from one summariser
-Both data sources hand `status`, `amount` and `closed_at` to `summariseRevenue`, so the mock
-and Supabase cannot disagree about a total. Realised = done requests, pipeline = requests that
+The adapter hands `status`, `amount` and `closed_at` to `summariseRevenue`, so the dashboard
+and the export cannot disagree about a total. Realised = done requests, pipeline = requests that
 are not closed, average over the requests that carry an amount. No cost data exists, so the
 panel is revenue, not profit. The month a done request was closed in comes from `closed_at`,
 which the database writes; see 23.
@@ -229,9 +226,8 @@ which the database writes; see 23.
 The month came from `updated_at`, which moves with every later edit: fixing a typo in a
 December request would move its money into the next month. `requests.closed_at` fixes that,
 and a `BEFORE INSERT OR UPDATE` trigger (`stamp_closed_at`) writes it, not the adapters, so no
-screen, script or mock path can forget it and the Supabase adapter never sends the value at
-all. The rules are one set, written twice, in `supabase/schema.sql` and in
-`src/lib/data/mock/dataset.ts` with `mock/repository.ts`: not Done clears the column,
+screen or script can forget it and the adapter never sends the value at all. The rules are one
+set, written once, in `supabase/schema.sql`: not Done clears the column,
 becoming Done stamps `now()` and ignores anything the client sent, staying Done keeps the
 existing date, and an insert that is already Done keeps the value it was given, which is the
 path `seed.sql` and the backfill use to write history.

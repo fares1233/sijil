@@ -27,7 +27,6 @@ npm run dev
 ```
 NEXT_PUBLIC_SUPABASE_URL=https://uoqzmapoogabecfxfdnv.supabase.co
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_cSEj8Y2YBIjtD-8LHp6e7Q_Srm5NEC6
-SIJIL_DATA_SOURCE=supabase
 NEXT_PUBLIC_DEMO_ACCESS=1
 ```
 
@@ -36,8 +35,8 @@ NEXT_PUBLIC_DEMO_ACCESS=1
 إن كانت قاعدتك أُنشئت بالنسخة السابقة من المخطط، نفّذ ملف الترقية في القسم ٦ قبل أول
 تشغيل.
 
-إذا حذفت السطر الأخير أو جعلته `mock`، يعود التطبيق إلى البيانات التجريبية وإلى الدخول التجريبي
-من دون أي تغيير في الكود.
+السطران الأولان هما المطلوبان للوصول إلى القاعدة: بدونهما لا يتصل التطبيق بقاعدة البيانات
+ويقول ذلك في الشاشة بدل أن يعرض أرقامًا غير حقيقية.
 
 ## ٢. الحسابات
 
@@ -54,7 +53,7 @@ NEXT_PUBLIC_DEMO_ACCESS=1
 ## ٣. ما تغيّر في هذا البناء
 
 - **الدخول** حقيقي في وضع Supabase: بريد إلكتروني وكلمة مرور على Supabase Auth
-  (`src/app/[locale]/signin/`). أما الدخول التجريبي بالكوكيز فيبقى كما هو في وضع `mock`.
+  (`src/app/[locale]/signin/`).
 - **الشعار**: الملفات كما وردت في `public/brand/`. الهيدر وشاشة الدخول يستخدمان الشعار الكامل للغة
   الحالية (العلامة على اليمين في العربية وعلى اليسار في الإنجليزية)، ويتحوّل إلى النسخة البيضاء على
   الخلفية الداكنة. أيقونة المتصفح وأيقونة الجهاز تُقرأ من `src/app/manifest.ts` ومن بيانات
@@ -81,11 +80,12 @@ npm run typecheck        # tsc --noEmit
 node scripts/contrast.mjs  # يقيس تباين كل لون في الوضعين
 ```
 
-اختبارات الواجهة الكاملة (Playwright) تعمل على البيانات التجريبية لأن أرقامها ثابتة:
+اختبارات الواجهة الكاملة (Playwright) تعمل على مشروع Supabase حقيقي فيه بيانات العرض،
+وتسجّل الدخول من أزرار الحسابات الثلاثة، فتحتاج `NEXT_PUBLIC_DEMO_ACCESS=1` في `.env.local`:
 
 ```bash
-SIJIL_DATA_SOURCE=mock npm run build
-SIJIL_DATA_SOURCE=mock PW_SERVER=prod npm run test:e2e    # 49 اختبارًا
+npm run build
+PW_SERVER=prod npm run test:e2e    # 43 اختبارًا
 ```
 
 ## ٥. ملاحظات

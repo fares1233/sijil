@@ -18,7 +18,7 @@ async function session() {
 
 async function signIn(page, slot) {
   await page.goto(`${BASE}/ar/signin`);
-  await page.getByTestId(`signin-${slot}`).click();
+  await page.getByTestId(`demo-access-${slot}`).click();
   await page.waitForURL(/\/ar$/);
   await page.waitForTimeout(400);
 }

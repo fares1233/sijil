@@ -2,8 +2,9 @@
  * Captures every screen in both themes and both locales, and checks each one for
  * horizontal overflow and console errors while it is on screen.
  *
- * Run it against a built app: `SIJIL_DATA_SOURCE=mock npm start &` then
- * `node scripts/shots3.mjs`. The screenshots land in /downloads/shots-v2.
+ * Run it against a built app with the demo buttons on:
+ * `NEXT_PUBLIC_DEMO_ACCESS=1 npm start &` then `node scripts/shots3.mjs`. The
+ * screenshots land in /downloads/shots-v2.
  */
 import { chromium } from 'playwright';
 import fs from 'node:fs';
@@ -33,7 +34,7 @@ async function run({ locale, theme, width = 1440, height = 1000 }) {
   });
 
   await page.goto(`${BASE}/${locale}/signin`);
-  await page.getByTestId('signin-manager').click();
+  await page.getByTestId('demo-access-manager').click();
   await page.waitForURL(new RegExp(`/${locale}$`));
   await page.waitForTimeout(700);
 

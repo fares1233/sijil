@@ -1,13 +1,12 @@
 import { OPEN_STATUSES, type RequestStatus, type RevenueSummary } from '@/lib/data/types';
 
 /**
- * The money figures on the dashboard, computed once and shared by both data
- * sources.
+ * The money figures on the dashboard, computed once in one place.
  *
- * Both adapters hand the same three columns (`status`, `amount`, `closed_at`)
- * to `summariseRevenue`, so the mock and Supabase can never drift apart in how
- * they add up. There is no cost data anywhere in the system, so every figure
- * here is revenue, not profit.
+ * The adapter hands the same three columns (`status`, `amount`, `closed_at`)
+ * to `summariseRevenue`, so the dashboard and the export can never drift apart
+ * in how they add up. There is no cost data anywhere in the system, so every
+ * figure here is revenue, not profit.
  */
 
 export type RevenueRow = {

@@ -1,10 +1,9 @@
 /**
  * Arabic-aware search normalisation.
  *
- * One helper, used by every search path: the mock repository today, and the
- * Supabase adapter through the matching SQL function `normalize_arabic()` in
- * schema.sql (same rules, so a term normalised in TypeScript matches a column
- * normalised in Postgres).
+ * One helper, used by every search path, alongside the matching SQL function
+ * `normalize_arabic()` in schema.sql (same rules, so a term normalised in
+ * TypeScript matches a column normalised in Postgres).
  *
  * The rules, and why each one:
  *   - tashkeel and tatweel are decoration: "أَحْمَد" and "أحمد" are the same name.

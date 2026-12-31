@@ -7,7 +7,7 @@ async function run(slot, fn) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, locale: 'ar-EG' });
   const page = await context.newPage();
   await page.goto(`${BASE}/ar/signin`);
-  await page.getByTestId(`signin-${slot}`).click();
+  await page.getByTestId(`demo-access-${slot}`).click();
   await page.waitForURL(/\/ar$/);
   await page.waitForTimeout(600);
   await fn(page);
