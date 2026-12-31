@@ -15,8 +15,8 @@ import {
   IconShield,
   IconUsers,
 } from '@/components/ui/icons';
-import type { DataSource } from '@/lib/data/source';
 import { signOutSupabase } from '@/lib/auth/actions';
+import { SubmitButton } from '@/components/ui/submit-button';
 import { LanguageSwitcher } from './language-switcher';
 import { ThemeToggle } from './theme-toggle';
 import type { Theme } from '@/lib/theme';
@@ -121,7 +121,7 @@ function NavList({ onNavigate, role }: { onNavigate?: () => void; role: Profile[
   );
 }
 
-function UserCard({ user, authMode }: { user: Profile; authMode: DataSource }) {
+function UserCard({ user }: { user: Profile }) {
   const t = useTranslations('roles');
   const tCommon = useTranslations('common');
   const locale = useLocale();
@@ -141,29 +141,16 @@ function UserCard({ user, authMode }: { user: Profile; authMode: DataSource }) {
         <span className="block truncate text-[13px] font-semibold text-fg">
           {user.full_name}
         </span>
-        <span className="block text-[11px] text-muted-2">
-          {authMode === 'supabase' ? t(user.role) : `${t(user.role)} · ${tCommon('demoUser')}`}
-        </span>
-        {authMode === 'supabase' ? (
-          <form action={signOutSupabase}>
-            <input type="hidden" name="locale" value={locale} />
-            <button
-              type="submit"
-              data-testid="sign-out"
-              className="mt-0.5 block text-[11px] font-medium text-brand-700 dark:text-brand-300 hover:text-brand-800 dark:hover:text-brand-200"
-            >
-              {tCommon('signOut')}
-            </button>
-          </form>
-        ) : (
-          <Link
-            href="/signin"
-            data-testid="switch-account"
+        <span className="block text-[11px] text-muted-2">{t(user.role)}</span>
+        <form action={signOutSupabase}>
+          <input type="hidden" name="locale" value={locale} />
+          <SubmitButton
+            data-testid="sign-out"
             className="mt-0.5 block text-[11px] font-medium text-brand-700 dark:text-brand-300 hover:text-brand-800 dark:hover:text-brand-200"
           >
-            {tCommon('switchAccount')}
-          </Link>
-        )}
+            {tCommon('signOut')}
+          </SubmitButton>
+        </form>
       </span>
     </div>
   );
@@ -171,17 +158,14 @@ function UserCard({ user, authMode }: { user: Profile; authMode: DataSource }) {
 
 export function AppShell({
   user,
-  authMode = 'mock',
   theme,
   children,
 }: {
   user: Profile | null;
-  authMode?: DataSource;
   theme: Theme;
   children: ReactNode;
 }) {
   const t = useTranslations('nav');
-  const tCommon = useTranslations('common');
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
 
@@ -247,12 +231,7 @@ export function AppShell({
         <Brand tagline />
         <NavList role={user.role} />
         <div className="mt-auto space-y-3">
-          {authMode === 'mock' ? (
-            <p className="rounded-lg bg-canvas p-2.5 text-[11px] leading-relaxed text-muted-2">
-              {tCommon('mockNotice')}
-            </p>
-          ) : null}
-          <UserCard user={user} authMode={authMode} />
+          <UserCard user={user} />
         </div>
       </aside>
 
@@ -308,12 +287,7 @@ export function AppShell({
             </div>
             <NavList role={user.role} onNavigate={() => setOpen(false)} />
             <div className="mt-auto space-y-3">
-              {authMode === 'mock' ? (
-                <p className="rounded-lg bg-canvas p-2.5 text-[11px] leading-relaxed text-muted-2">
-                  {tCommon('mockNotice')}
-                </p>
-              ) : null}
-              <UserCard user={user} authMode={authMode} />
+              <UserCard user={user} />
             </div>
           </div>
         </div>

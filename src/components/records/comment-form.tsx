@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import { addComment } from '@/app/[locale]/requests/actions';
+import { SubmitButton } from '@/components/ui/submit-button';
 import { emptyCommentState, type CommentFormState } from '@/lib/forms/state';
 
 /**
@@ -64,13 +65,12 @@ export function CommentForm({
       />
 
       <div className="flex items-center gap-2">
-        <button
-          type="submit"
-          disabled={isPending}
-          className="rounded-lg bg-brand-600 px-3 py-1.5 text-[12.5px] font-medium text-white shadow-sm transition hover:bg-brand-700 disabled:opacity-60"
+        <SubmitButton
+          pending={isPending}
+          className="rounded-lg bg-brand-600 px-3 py-1.5 text-[12.5px] font-medium text-white shadow-sm transition hover:bg-brand-700"
         >
-          {isPending ? t('adding') : t('submit')}
-        </button>
+          {t('submit')}
+        </SubmitButton>
         {state.errors.body ? (
           <span className="text-[11.5px] text-rose-600 dark:text-rose-400">{t('required')}</span>
         ) : null}

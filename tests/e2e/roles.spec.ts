@@ -3,17 +3,17 @@ import { test, expect, type Page } from '@playwright/test';
 /**
  * The parts of the app that differ by role, driven through the browser.
  *
- * Each test signs in through the demo sign-in screen, because that is the path
- * a person takes. The demo store lives in the dev server's memory, so the
- * promotion test puts the viewer back when it is done.
+ * Each test signs in through the sign-in screen's one-click demo buttons,
+ * because that is the path a person takes. The accounts are real Supabase
+ * accounts, so the promotion test puts the viewer back when it is done.
  */
 
-const VIEWER_EMAIL = 'nour.hassan@sijil.app';
-const MANAGER_EMAIL = 'fares.melshafey@gmail.com';
+const VIEWER_EMAIL = 'viewer@sijil.app';
+const MANAGER_EMAIL = 'manager@sijil.app';
 
 async function signInAs(page: Page, role: 'manager' | 'employee' | 'viewer') {
   await page.goto('/ar/signin');
-  await page.getByTestId(`signin-${role}`).click();
+  await page.getByTestId(`demo-access-${role}`).click();
   await expect(page).toHaveURL(/\/ar$/);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 }
@@ -24,18 +24,18 @@ async function openFirstRequest(page: Page) {
   await expect(page).toHaveURL(/\/requests\/[0-9a-f-]{36}$/);
 }
 
-test('the sign-in screen lists the three demo accounts and lands on the dashboard', async ({
+test('the sign-in screen offers the three demo accounts and lands on the dashboard', async ({
   page,
 }) => {
   await page.goto('/ar/signin');
 
-  await expect(page.getByTestId('signin-manager')).toBeVisible();
-  await expect(page.getByTestId('signin-employee')).toBeVisible();
-  await expect(page.getByTestId('signin-viewer')).toBeVisible();
-  // It has to say out loud that this is not real authentication.
-  await expect(page.getByText(/لا توجد كلمة مرور/)).toBeVisible();
+  await expect(page.getByTestId('demo-access-manager')).toBeVisible();
+  await expect(page.getByTestId('demo-access-employee')).toBeVisible();
+  await expect(page.getByTestId('demo-access-viewer')).toBeVisible();
+  // It has to say out loud that these are demo accounts on a real project.
+  await expect(page.getByTestId('demo-notice')).toBeVisible();
 
-  await page.getByTestId('signin-viewer').click();
+  await page.getByTestId('demo-access-viewer').click();
 
   await expect(page).toHaveURL(/\/ar$/);
   await expect(page.getByTestId('user-card')).toContainText('مطّلع');
@@ -128,7 +128,7 @@ test('the audit log opens an entry and shows the old and the new value', async (
 
 test('the dashboard shows the stat cards and the chart headings in both locales', async ({ page }) => {
   await page.goto('/ar/signin');
-  await page.getByTestId('signin-manager').click();
+  await page.getByTestId('demo-access-manager').click();
   await expect(page).toHaveURL(/\/ar$/);
 
   await expect(page.getByTestId('chart-status')).toBeVisible();

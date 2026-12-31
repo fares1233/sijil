@@ -1,5 +1,16 @@
 import { expect, test } from '@playwright/test';
 
+/**
+ * Screen-level flows. Every test starts signed in as the manager through the
+ * one-click demo buttons, because the app has no session of its own: the proxy
+ * sends anyone without one to /signin.
+ */
+test.beforeEach(async ({ page }) => {
+  await page.goto('/ar/signin');
+  await page.getByTestId('demo-access-manager').click();
+  await expect(page).toHaveURL(/\/ar$/);
+});
+
 test('Arabic is the default locale and the document is a real RTL layout', async ({ page }) => {
   await page.goto('/');
   await expect(page).toHaveURL(/\/ar$/);

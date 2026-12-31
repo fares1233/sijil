@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { updateRole } from '@/app/[locale]/users/actions';
+import { SubmitButton } from '@/components/ui/submit-button';
 import { emptyRoleState, type RoleFormState } from '@/lib/forms/state';
 import type { Role } from '@/lib/data/types';
 
@@ -100,14 +101,13 @@ export function RoleEditor({
             })}
           </p>
           <div className="mt-1.5 flex items-center gap-1.5">
-            <button
-              type="submit"
+            <SubmitButton
+              pending={isPending}
               data-testid={`role-confirm-${accountKey}`}
-              disabled={isPending}
-              className="rounded-lg bg-brand-600 px-2 py-1 text-[11.5px] font-medium text-white hover:bg-brand-700 disabled:opacity-60"
+              className="rounded-lg bg-brand-600 px-2 py-1 text-[11.5px] font-medium text-white hover:bg-brand-700"
             >
               {t('confirm')}
-            </button>
+            </SubmitButton>
             <button
               type="button"
               onClick={() => setConfirming(false)}

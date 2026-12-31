@@ -7,15 +7,16 @@ import { expect, test, type Page } from '@playwright/test';
  * going back. Every assertion is something on the screen - a cell's text, a URL,
  * an attribute, a downloaded file - never a function's return value.
  *
- * The suite runs against mock data (SIJIL_DATA_SOURCE=mock) so the figures are
- * stable, and starts from the manager account unless a test says otherwise.
+ * The suite runs against the Supabase project the app is configured with, so it
+ * needs the demo accounts to exist and NEXT_PUBLIC_DEMO_ACCESS=1. It starts from
+ * the manager account unless a test says otherwise.
  */
 
-const MANAGER_EMAIL = 'fares.melshafey@gmail.com';
+const MANAGER_EMAIL = 'manager@sijil.app';
 
 async function signInAs(page: Page, role: 'manager' | 'employee' | 'viewer') {
   await page.goto('/en/signin');
-  await page.getByTestId(`signin-${role}`).click();
+  await page.getByTestId(`demo-access-${role}`).click();
   await expect(page).toHaveURL(/\/en$/);
 }
 
@@ -547,11 +548,9 @@ test.describe('reduced motion', () => {
 
 test.describe('demo access', () => {
   /**
-   * One click, no typing. In mock mode these are the three cards the sign-in
-   * screen has always had; in Supabase mode the same three slots are the
-   * one-click buttons behind NEXT_PUBLIC_DEMO_ACCESS, which need the live
-   * project. The guard that keeps those buttons off when the flag is absent is
-   * covered by tests/unit/demo-access.test.ts.
+   * One click, no typing: the three buttons behind NEXT_PUBLIC_DEMO_ACCESS,
+   * which need the live project. The guard that keeps them off when the flag is
+   * absent is covered by tests/unit/demo-access.test.ts.
    */
   const cases = [
     { role: 'manager', audit: true },
@@ -562,7 +561,7 @@ test.describe('demo access', () => {
   for (const { role, audit } of cases) {
     test(`one click signs in as ${role} and lands on that role's dashboard`, async ({ page }) => {
       await page.goto('/en/signin');
-      await page.getByTestId(`signin-${role}`).click();
+      await page.getByTestId(`demo-access-${role}`).click();
 
       await expect(page).toHaveURL(/\/en$/);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();

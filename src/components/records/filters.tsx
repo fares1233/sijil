@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { usePathname, useRouter } from '@/i18n/navigation';
 import { IconSearch } from '@/components/ui/icons';
+import { PendingLabel } from '@/components/ui/submit-button';
 
 type Option = { value: string; label: string };
 
@@ -170,14 +171,16 @@ function RequestFiltersInner({
       {active ? (
         <button
           type="button"
+          disabled={isPending}
+          aria-busy={isPending}
           onClick={() => {
             lastPushed.current = '';
             setSearch('');
             startTransition(() => router.replace(pathname, { scroll: false }));
           }}
-          className="h-9 rounded-lg px-2 text-[12.5px] font-medium text-muted-2 transition hover:bg-subtle hover:text-fg-3"
+          className="h-9 rounded-lg px-2 text-[12.5px] font-medium text-muted-2 transition hover:bg-subtle hover:text-fg-3 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {tCommon('clear')}
+          <PendingLabel pending={isPending}>{tCommon('clear')}</PendingLabel>
         </button>
       ) : null}
     </div>

@@ -4,6 +4,7 @@ import { useActionState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { saveRequest } from '@/app/[locale]/requests/actions';
+import { SubmitButton } from '@/components/ui/submit-button';
 import { emptyFormState, type FormState } from '@/lib/forms/state';
 import type { Priority, RequestStatus } from '@/lib/data/types';
 
@@ -42,7 +43,6 @@ export function RequestForm({
   priorities: Option[];
 }) {
   const t = useTranslations('form');
-  const tCommon = useTranslations('common');
   const [state, formAction, isPending] = useActionState<FormState, FormData>(
     saveRequest,
     emptyFormState,
@@ -227,14 +227,12 @@ export function RequestForm({
       </div>
 
       <div className="flex items-center gap-2 pt-1">
-        <button
-          type="submit"
-          disabled={isPending}
-          aria-busy={isPending}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-3.5 py-2 text-[13px] font-medium text-white shadow-sm transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-60"
+        <SubmitButton
+          pending={isPending}
+          className="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-3.5 py-2 text-[13px] font-medium text-white shadow-sm transition hover:bg-brand-700"
         >
-          {isPending ? tCommon('saving') : mode === 'create' ? t('submitCreate') : t('submitEdit')}
-        </button>
+          {mode === 'create' ? t('submitCreate') : t('submitEdit')}
+        </SubmitButton>
         <Link
           href={initial ? `/requests/${initial.id}` : '/requests'}
           className="rounded-lg px-3 py-2 text-[13px] font-medium text-muted transition hover:bg-subtle"
