@@ -3,6 +3,7 @@
 import { useActionState } from 'react';
 import { useTranslations } from 'next-intl';
 import { DEMO_PASSWORD, SUPABASE_DEMO_ACCOUNTS } from '@/lib/demo-accounts';
+import { SubmitButton } from '@/components/ui/submit-button';
 import { signInWithPassword, type SignInState } from './actions';
 
 const INITIAL: SignInState = { status: 'idle' };
@@ -78,14 +79,13 @@ export function PasswordForm({ locale }: { locale: string }) {
         </p>
       ) : null}
 
-      <button
-        type="submit"
-        disabled={pending}
+      <SubmitButton
+        pending={pending}
         data-testid="signin-submit"
-        className="w-full rounded-lg bg-brand-600 px-3 py-2.5 text-[13.5px] font-semibold text-white transition hover:bg-brand-700 disabled:opacity-60"
+        className="w-full rounded-lg bg-brand-600 px-3 py-2.5 text-[13.5px] font-semibold text-white transition hover:bg-brand-700"
       >
-        {pending ? t('signingIn') : t('signIn')}
-      </button>
+        {t('signIn')}
+      </SubmitButton>
     </form>
   );
 }

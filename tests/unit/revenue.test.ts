@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { lastMonths, monthKey, summariseRevenue, type RevenueRow } from '@/lib/revenue';
-import { mockRepository } from '@/lib/data/mock/repository';
 
 const NOW = new Date('2026-12-15T12:00:00Z');
 
@@ -106,52 +105,5 @@ describe('revenue summary', () => {
     expect(lastMonths(3, NOW)).toEqual(['2026-10', '2026-11', '2026-12']);
     // Across a year boundary.
     expect(lastMonths(3, new Date('2026-01-20T10:00:00Z'))).toEqual(['2025-11', '2025-12', '2026-01']);
-  });
-});
-
-describe('mock repository: revenue', () => {
-  it('adds up the same rows the request list shows', async () => {
-    const [revenue, done, all] = await Promise.all([
-      mockRepository.getRevenue(12),
-      mockRepository.listRequests({ page: 1, pageSize: 1000, status: ['done'] }),
-      mockRepository.listRequests({ page: 1, pageSize: 1000 }),
-    ]);
-
-    const doneTotal = done.rows.reduce((sum, record) => sum + (record.amount ?? 0), 0);
-    const openTotal = all.rows
-      .filter((record) => ['new', 'in_progress', 'waiting'].includes(record.status))
-      .reduce((sum, record) => sum + (record.amount ?? 0), 0);
-
-    expect(done.total).toBeLessThanOrEqual(1000);
-    expect(revenue.realised).toBe(doneTotal);
-    expect(revenue.pipeline).toBe(openTotal);
-    expect(revenue.average).toBeGreaterThan(0);
-  });
-
-  it('returns twelve monthly buckets for a twelve-month window', async () => {
-    const revenue = await mockRepository.getRevenue(12);
-    expect(revenue.byMonth).toHaveLength(12);
-    expect(revenue.byMonth.at(-1)!.month).toBe(monthKey(new Date()));
-    // Some month in the window carries realised money in the demo data.
-    expect(revenue.byMonth.some((entry) => entry.total > 0)).toBe(true);
-  });
-
-  it('carries a closing date on every done row and none on an open one', async () => {
-    const done = await mockRepository.listRequests({ page: 1, pageSize: 50, status: ['done'] });
-    const open = await mockRepository.listRequests({ page: 1, pageSize: 50, status: ['in_progress'] });
-
-    expect(done.rows.every((record) => typeof record.closed_at === 'string')).toBe(true);
-    expect(open.rows.every((record) => record.closed_at === null)).toBe(true);
-    // Closed after it was created, and not in the future.
-    for (const record of done.rows) {
-      expect(record.closed_at! >= record.created_at).toBe(true);
-      expect(new Date(record.closed_at!).getTime()).toBeLessThanOrEqual(Date.now());
-    }
-  });
-
-  it('spreads realised money over more than one month, as the seed does', async () => {
-    const revenue = await mockRepository.getRevenue(12);
-    const monthsWithMoney = revenue.byMonth.filter((entry) => entry.total > 0);
-    expect(monthsWithMoney.length).toBeGreaterThan(3);
   });
 });

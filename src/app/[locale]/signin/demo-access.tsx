@@ -2,6 +2,7 @@
 
 import { useActionState } from 'react';
 import { useTranslations } from 'next-intl';
+import { SubmitButton } from '@/components/ui/submit-button';
 import { signInAsRole, type DemoAccessState } from './actions';
 
 const INITIAL: DemoAccessState = { status: 'idle' };
@@ -35,14 +36,13 @@ export function DemoAccess({ locale }: { locale: string }) {
             <form action={action}>
               <input type="hidden" name="role" value={slot} />
               <input type="hidden" name="locale" value={locale} />
-              <button
-                type="submit"
-                disabled={pending}
+              <SubmitButton
+                pending={pending}
                 data-testid={`demo-access-${slot}`}
-                className="w-full rounded-lg border border-line bg-canvas px-3 py-2 text-[13px] font-semibold text-fg transition hover:border-line-strong disabled:opacity-60"
+                className="w-full rounded-lg border border-line bg-canvas px-3 py-2 text-[13px] font-semibold text-fg transition hover:border-line-strong"
               >
                 {tRoles(slot)}
-              </button>
+              </SubmitButton>
             </form>
           </li>
         ))}

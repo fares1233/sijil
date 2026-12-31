@@ -8,7 +8,7 @@ import { createSupabaseServerClient } from '@/lib/supabase/server';
  *
  * Lives next to the role matrix rather than on the sign-in screen because the
  * user card in the shell is what calls it, in both the sidebar and the mobile
- * drawer. Supabase mode only; mock mode keeps its cookie-based switch.
+ * drawer.
  */
 export async function signOutSupabase(formData: FormData) {
   const locale = String(formData.get('locale') ?? 'ar');

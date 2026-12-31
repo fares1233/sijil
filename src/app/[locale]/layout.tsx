@@ -7,7 +7,6 @@ import { cookies } from 'next/headers';
 import { Cairo, Inter } from 'next/font/google';
 import { routing } from '@/i18n/routing';
 import { AppShell } from '@/components/layout/app-shell';
-import { dataSource } from '@/lib/data';
 import { getCurrentUserOrNull } from '@/lib/auth/session';
 import { parseTheme, THEME_COOKIE } from '@/lib/theme';
 import '../globals.css';
@@ -85,7 +84,7 @@ export default async function LocaleLayout({
     >
       <body className="font-sans">
         <NextIntlClientProvider messages={messages}>
-          <AppShell user={user} authMode={dataSource()} theme={theme}>
+          <AppShell user={user} theme={theme}>
             {children}
           </AppShell>
         </NextIntlClientProvider>

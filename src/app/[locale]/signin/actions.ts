@@ -1,46 +1,8 @@
 'use server';
 
-import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { demoAccessEnabled, demoAccountFor } from '@/lib/demo-access';
-
-/**
- * Demo sign-in.
- *
- * It writes the chosen account id into the demo cookie that the repository reads, so
- * every screen sees the same user for the rest of the session. It is not
- * authentication: no password, no token, no verification. Mock mode only: in
- * Supabase mode the form below signs in against Supabase Auth instead.
- */
-export async function signInAsDemo(formData: FormData) {
-  const profileId = String(formData.get('profile_id') ?? '');
-  const locale = String(formData.get('locale') ?? 'ar');
-
-  // The id has to be a real demo account; the form cannot invent one.
-  const { getRepository } = await import('@/lib/data');
-  const profiles = await getRepository().listProfiles();
-  if (!profiles.some((profile) => profile.id === profileId)) {
-    throw new Error('UNKNOWN_ACCOUNT');
-  }
-
-  const store = await cookies();
-  store.set('SIJIL_DEMO_PROFILE', profileId, {
-    path: '/',
-    httpOnly: true,
-    sameSite: 'lax',
-    maxAge: 60 * 60 * 12,
-  });
-
-  redirect(`/${locale}`);
-}
-
-export async function signOutDemo(formData: FormData) {
-  const locale = String(formData.get('locale') ?? 'ar');
-  const store = await cookies();
-  store.delete('SIJIL_DEMO_PROFILE');
-  redirect(`/${locale}/signin`);
-}
 
 /**
  * What the one-click buttons show when they cannot sign anyone in.

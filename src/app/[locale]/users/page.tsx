@@ -1,5 +1,5 @@
 import { getTranslations } from 'next-intl/server';
-import { getRepository, isSupabase } from '@/lib/data';
+import { getRepository } from '@/lib/data';
 import { can } from '@/lib/auth/roles';
 import { assignableRoles } from '@/lib/auth/roles-admin';
 import { DEMO_PASSWORD, SUPABASE_DEMO_ACCOUNTS } from '@/lib/demo-accounts';
@@ -133,9 +133,7 @@ export default async function UsersPage({ params }: { params: Promise<{ locale: 
       </p>
 
       {/* Manager-only by position: this block sits inside the guarded branch, so
-          it never reaches the sign-in screen or an employee/viewer. It lists the
-          Supabase accounts, so it only makes sense when those are the accounts. */}
-      {isSupabase() ? (
+          it never reaches the sign-in screen or an employee/viewer. */}
       <Card className="mt-3 p-3.5">
         <p className="text-[12px] font-semibold text-fg-3">{t('demoTitle')}</p>
         <ul className="mt-1.5 flex flex-col gap-1">
@@ -151,7 +149,6 @@ export default async function UsersPage({ params }: { params: Promise<{ locale: 
           <bdi className="nums font-medium text-fg-3">{DEMO_PASSWORD}</bdi>
         </p>
       </Card>
-      ) : null}
     </div>
   );
 }

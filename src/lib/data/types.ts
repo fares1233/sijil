@@ -2,8 +2,8 @@
  * Domain types for Sijil.
  *
  * They mirror the five tables in supabase/schema.sql (profiles, clients, requests,
- * comments, audit_log) one to one, so the Supabase implementation and the mock
- * share the same shapes and no component ever learns where the data came from.
+ * comments, audit_log) one to one, so the adapter and the screens share the
+ * same shapes and no component ever learns where the data came from.
  */
 
 export type Role = 'manager' | 'employee' | 'viewer';

@@ -20,13 +20,11 @@ import type {
 /**
  * The single seam between the UI and the database.
  *
- * Every screen and server action talks to this interface only. Two
- * implementations exist:
- *   - mock/     in-memory data, used when SIJIL_DATA_SOURCE=mock
- *   - supabase/ the real one, selected by SIJIL_DATA_SOURCE=supabase
+ * Every screen and server action talks to this interface only. The one
+ * implementation is `supabase/`, the adapter over Postgres through RLS.
  *
- * Nothing above this line imports a database client, so swapping the
- * implementation touches no component.
+ * Nothing above this line imports a database client, so replacing the adapter
+ * touches no component.
  */
 export interface SijilRepository {
   /** The signed-in user. Drives the role checks in the UI. */

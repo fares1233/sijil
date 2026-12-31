@@ -4,10 +4,9 @@ import type { Profile } from '@/lib/data/types';
 /**
  * The signed-in user, or null when nobody is signed in.
  *
- * Mock mode always has a user: the demo cookie falls back to the first account.
- * Supabase mode has no user until the sign-in form has been through, so the
- * layout has to be able to render the doorway without a profile. Everywhere
- * else the proxy has already sent anonymous visitors to /signin.
+ * There is no user until the sign-in form has been through, so the layout has
+ * to be able to render the doorway without a profile. Everywhere else the
+ * proxy has already sent anonymous visitors to /signin.
  */
 export async function getCurrentUserOrNull(): Promise<Profile | null> {
   try {

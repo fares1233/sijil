@@ -4,8 +4,8 @@ import type { Profile, Role } from '@/lib/data/types';
 /**
  * Who may change whose role.
  *
- * One rule, in one place, used by the Users screen, by the server action, by
- * the mock repository and by the unit tests. Postgres enforces the same rule
+ * One rule, in one place, used by the Users screen, by the server action and
+ * by the unit tests. Postgres enforces the same rule
  * again (RLS on `profiles` plus the last-manager trigger in schema.sql), because
  * a UI check is not a security boundary.
  *

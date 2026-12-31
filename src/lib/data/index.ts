@@ -1,20 +1,14 @@
-import { mockRepository } from './mock/repository';
 import { supabaseRepository } from './supabase/repository';
 import type { SijilRepository } from './repository';
-import { dataSource } from './source';
 
 /**
- * The only place that decides where data comes from.
+ * The data layer, in one place.
  *
- * Default: mock (no Supabase URL configured).
- * SIJIL_DATA_SOURCE=supabase plus the two NEXT_PUBLIC_SUPABASE_* keys in
- * .env.local and every screen reads real rows.
+ * Every screen and server action reaches the database through this function,
+ * and nothing above this layer imports a database client.
  */
-export { dataSource, isSupabase } from './source';
-export type { DataSource } from './source';
-
 export function getRepository(): SijilRepository {
-  return dataSource() === 'supabase' ? supabaseRepository : mockRepository;
+  return supabaseRepository;
 }
 
 export type { SijilRepository } from './repository';

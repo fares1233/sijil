@@ -16,7 +16,7 @@ const REFUSAL_KEY: Record<string, string> = {
 /**
  * Change one person's role.
  *
- * The decision comes from `evaluateRoleChange`, the same function the mock
+ * The decision comes from `evaluateRoleChange`, the same function the
  * repository and the unit tests use, and the same rule Postgres enforces with
  * RLS and the last-manager trigger. The client sends an id and a role; it
  * cannot send a decision.

@@ -27,9 +27,8 @@ import type {
 /**
  * Supabase implementation of the same interface.
  *
- * This is the file that becomes live when SIJIL_DATA_SOURCE=supabase and the
- * two NEXT_PUBLIC_* keys are set. Nothing else changes: every screen already
- * reads through `getRepository()`.
+ * This is the only implementation. The two NEXT_PUBLIC_* keys in `.env.local`
+ * point it at the project, and every screen reads through `getRepository()`.
  *
  * Conventions taken from the current Supabase Next.js SSR guide:
  *   - a server client per request, built from `cookies()` with getAll/setAll
@@ -328,8 +327,8 @@ export const supabaseRepository: SijilRepository = {
    * Dashboard numbers.
    *
    * One narrow select, aggregation in JS: five columns over the table is cheap at
-   * this size and keeps the numbers identical to the mock implementation. At tens
-   * of thousands of rows this becomes an RPC returning counts from Postgres.
+   * this size. At tens of thousands of rows this becomes an RPC returning counts
+   * from Postgres.
    */
   async getRequestsByDay(days: number): Promise<{ date: string; count: number }[]> {
     const supabase = await createSupabaseServerClient();
@@ -359,7 +358,7 @@ export const supabaseRepository: SijilRepository = {
   async getRevenue(months: number): Promise<RevenueSummary> {
     const supabase = await createSupabaseServerClient();
     // Three columns and one round trip; the adding up happens in the shared
-    // summariser so this path and the mock one agree by construction.
+    // summariser, so every screen that shows money agrees by construction.
     // `closed_at` is written by the database trigger, never by this adapter.
     const { data, error } = await supabase.from('requests').select('status, amount, closed_at');
     if (error) throw error;
