@@ -1,0 +1,183 @@
+@import "tailwindcss";
+
+/* Theme switch: `data-theme` on <html> is set by the server from a cookie, so the
+   first paint already has the right colours (no flash) and no client script is
+   needed to choose it. The `dark:` variant follows the same attribute. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme {
+  --font-sans: var(--font-inter), var(--font-cairo), ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", sans-serif;
+
+  --color-brand-50: #eef7f7;
+  --color-brand-100: #d5ecec;
+  --color-brand-200: #aed9da;
+  --color-brand-300: #7cbfc2;
+  --color-brand-400: #4a9fa4;
+  --color-brand-500: #2b8189;
+  --color-brand-600: #0e4f57;
+  --color-brand-700: #0b3f46;
+  --color-brand-800: #093237;
+  --color-brand-900: #07282c;
+
+  --color-ink-50: #f6f8f9;
+  --color-ink-900: #0f1c21;
+
+  --radius-card: 0.875rem;
+
+  /* Semantic colours. Each resolves to a CSS variable defined below, so the same
+     utility (`bg-surface`) means white in light mode and the dark card in dark
+     mode. The light values are exactly the slate/white palette the app already
+     used, so light mode renders as before. */
+  --color-surface: var(--surface);
+  --color-canvas: var(--canvas);
+  --color-subtle: var(--subtle);
+  --color-fill: var(--fill);
+  --color-line: var(--line);
+  --color-line-soft: var(--line-soft);
+  --color-line-hair: var(--line-hair);
+  --color-line-strong: var(--line-strong);
+  --color-fg: var(--fg);
+  --color-fg-2: var(--fg-2);
+  --color-fg-3: var(--fg-3);
+  --color-muted: var(--muted);
+  --color-muted-2: var(--muted-2);
+  --color-faint: var(--faint);
+  --color-faint-2: var(--faint-2);
+  --color-inverse: var(--inverse);
+  --color-inverse-fg: var(--inverse-fg);
+  --color-focus: var(--focus);
+}
+
+/* Light: the existing palette, stated as variables so dark can override it. */
+:root {
+  --surface: #ffffff;
+  --canvas: #f8fafc;
+  --subtle: #f1f5f9;
+  --fill: #e2e8f0;
+  --line: #e2e8f0;
+  --line-soft: #f1f5f9;
+  --line-hair: #f9fafb;
+  /* A control's own boundary has to be visible: 3:1 against the surface. */
+  --line-strong: #8996a4;
+  --fg: #0f172a;
+  --fg-2: #1e293b;
+  --fg-3: #334155;
+  --muted: #475569;
+  /* Quiet text is still text: muted-2 and faint sit at 5.2:1 and 4.8:1 on white
+     and 4.6:1 on the canvas, so a caption is readable, not decoration. faint-2
+     is the one value kept for decoration only (rules, dots, disabled glyphs). */
+  --muted-2: #5f6e80;
+  --faint: #64748b;
+  --faint-2: #cbd5e1;
+  --inverse: #0f172a;
+  --inverse-fg: #ffffff;
+  --focus: #0e4f57;
+  --selection-bg: #d5ecec;
+  --selection-fg: #07282c;
+  --chart-grid: #e2e8f0;
+  --chart-axis: #5f6e80;
+  --chart-series: #0f766e;
+  --chart-series-soft: #99f6e4;
+  color-scheme: light;
+}
+
+/* Dark: the same roles, re-tuned for contrast on a slate-black canvas. Body text
+   is about 14.5:1, muted text 7:1, borders 1.6:1 against the card: visible, not loud. */
+[data-theme="dark"] {
+  --surface: #111c22;
+  --canvas: #0a1216;
+  --subtle: #17262d;
+  --fill: #22343c;
+  --line: #2a3d46;
+  --line-soft: #1d2d34;
+  --line-hair: #182830;
+  --line-strong: #526b76;
+  --fg: #e8eef1;
+  --fg-2: #d7e0e4;
+  --fg-3: #c6d2d8;
+  --muted: #a9b7be;
+  --muted-2: #93a3ab;
+  --faint: #85959d;
+  --faint-2: #6c7d85;
+  --inverse: #22434b;
+  --inverse-fg: #f1f7f8;
+  --focus: #7cbfc2;
+  --selection-bg: #0b3f46;
+  --selection-fg: #eef7f7;
+  --chart-grid: #2a3d46;
+  --chart-axis: #93a3ab;
+  --chart-series: #2dd4bf;
+  --chart-series-soft: #134e4a;
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    /* Arabic sits on a different baseline rhythm than Latin: the same size needs
+       more leading to stay readable, so the body leading follows the locale. */
+    --leading-body: 1.55;
+  }
+
+  html[lang="ar"] {
+    /* The Arabic face leads in Arabic, the Latin face in English. Both are loaded
+       by next/font; the other one still covers mixed runs (a name, an email). */
+    --font-sans: var(--font-cairo), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+    --leading-body: 1.75;
+  }
+
+  body {
+    @apply bg-canvas text-fg antialiased;
+    line-height: var(--leading-body);
+  }
+
+  /* Arabic is a joined script: any letter-spacing pulls the joins apart, so
+     tracking is a Latin-only refinement. */
+  html[lang="ar"] :where(h1, h2, h3, p, span, a, td, th, label, li, button) {
+    letter-spacing: normal;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--selection-bg);
+    color: var(--selection-fg);
+  }
+
+  /* One motion switch for the whole product. The charts also read
+     prefers-reduced-motion in JavaScript (useReducedMotion) so they never start
+     an animation; this covers every CSS transition and scroll behaviour too. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Figures line up column to column: table amounts, dates, counts, chart values. */
+@utility nums {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+/* A reading measure for prose: about 68 characters, which is also comfortable
+   for Arabic, whose words are shorter on average. */
+@utility measure {
+  max-inline-size: 68ch;
+}
+
+/* Latin text inside Arabic UI (emails, codes, ids) keeps its own direction. */
+@utility ltr-isolate {
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: start;
+}
