@@ -9,7 +9,7 @@ const INITIAL: DemoAccessState = { status: 'idle' };
 const SLOTS = ['manager', 'employee', 'viewer'] as const;
 
 /**
- * The three one-click demo buttons, Supabase mode.
+ * The three one-click sign-in buttons, Supabase mode.
  *
  * Each is its own form posting the server action, so it works without any
  * client-side session code: the action signs in against Supabase Auth and the
@@ -47,8 +47,6 @@ export function DemoAccess({ locale }: { locale: string }) {
           </li>
         ))}
       </ul>
-
-      <p className="mt-2 text-[11.5px] leading-relaxed text-muted-2">{t('demoAccessHint')}</p>
 
       {errorText ? (
         <p

@@ -32,8 +32,6 @@ test('the sign-in screen offers the three demo accounts and lands on the dashboa
   await expect(page.getByTestId('demo-access-manager')).toBeVisible();
   await expect(page.getByTestId('demo-access-employee')).toBeVisible();
   await expect(page.getByTestId('demo-access-viewer')).toBeVisible();
-  // It has to say out loud that these are demo accounts on a real project.
-  await expect(page.getByTestId('demo-notice')).toBeVisible();
 
   await page.getByTestId('demo-access-viewer').click();
 

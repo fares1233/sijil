@@ -251,7 +251,6 @@
     "backToApp": "Back to the app",
     "supabaseTitle": "Sign in to your account",
     "supabaseSubtitle": "Sijil is connected to your Supabase project. Sign in with your email and password.",
-    "supabaseNote": "This is real sign-in: the session is kept in secure cookies, and each account only sees what its role allows.",
     "email": "Email",
     "password": "Password",
     "signIn": "Sign in",
@@ -262,8 +261,6 @@
     "error_rateLimited": "Too many attempts in a short time. Wait a moment and try again.",
     "error_unknown": "Could not sign you in. Try again.",
     "demoAccessTitle": "Enter with one click",
-    "demoAccessHint": "Each button signs in with the demo account for that role, on the same real session you would get by typing the password.",
-    "demoNotice": "This is a demo: the records are sample data, and these buttons hand out a real manager, employee or viewer session. Anything a visitor changes stays changed until the sample data is put back with `npm run demo:reset`.",
     "demoError_demoDisabled": "One-click demo access is switched off on this deployment. Sign in with your email and password.",
     "demoError_invalidCredentials": "The demo account could not sign in. Its password may have been changed on the project.",
     "demoError_unknown": "Could not sign you in. Try again."
@@ -294,8 +291,6 @@
     "roleEmployee": "Employee",
     "roleViewer": "Viewer",
     "selectLabel": "New role for {name}",
-    "demoTitle": "Other accounts to try",
-    "demoPassword": "Same password for all three:",
     "tableLabel": "Users table"
   },
   "theme": {

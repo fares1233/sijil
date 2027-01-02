@@ -2,7 +2,6 @@ import { getTranslations } from 'next-intl/server';
 import { getRepository } from '@/lib/data';
 import { can } from '@/lib/auth/roles';
 import { assignableRoles } from '@/lib/auth/roles-admin';
-import { DEMO_PASSWORD, SUPABASE_DEMO_ACCOUNTS } from '@/lib/demo-accounts';
 import { formatDateTime } from '@/lib/format';
 import { Card, PageHeader } from '@/components/ui/page-header';
 import { Badge } from '@/components/ui/badge';
@@ -131,24 +130,6 @@ export default async function UsersPage({ params }: { params: Promise<{ locale: 
       <p className="mt-3 rounded-lg border border-line bg-canvas px-3 py-2 text-[11.5px] leading-relaxed text-muted">
         {t('rules')}
       </p>
-
-      {/* Manager-only by position: this block sits inside the guarded branch, so
-          it never reaches the sign-in screen or an employee/viewer. */}
-      <Card className="mt-3 p-3.5">
-        <p className="text-[12px] font-semibold text-fg-3">{t('demoTitle')}</p>
-        <ul className="mt-1.5 flex flex-col gap-1">
-          {SUPABASE_DEMO_ACCOUNTS.filter((account) => account.role !== 'manager').map((account) => (
-            <li key={account.email} className="flex flex-wrap items-center gap-2">
-              <bdi className="nums text-[12.5px] text-fg-2">{account.email}</bdi>
-              <Badge tone={ROLE_TONE[account.role]}>{tRoles(account.role)}</Badge>
-            </li>
-          ))}
-        </ul>
-        <p className="mt-2 text-[11.5px] text-muted-2">
-          {t('demoPassword')}{' '}
-          <bdi className="nums font-medium text-fg-3">{DEMO_PASSWORD}</bdi>
-        </p>
-      </Card>
     </div>
   );
 }

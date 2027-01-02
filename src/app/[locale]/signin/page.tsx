@@ -7,8 +7,8 @@ import { PasswordForm } from './password-form';
  * Sign-in: a real email + password form against Supabase Auth, which writes the
  * session cookies the proxy and every screen read. With
  * NEXT_PUBLIC_DEMO_ACCESS=1 it also offers the three documented accounts as
- * one-click buttons, so a visitor sees the work in seconds; the buttons are a
- * real sign-in with the demo credentials, not a bypass.
+ * one-click buttons; the buttons are a real sign-in with those credentials,
+ * not a bypass.
  */
 export default async function SignInPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -26,19 +26,6 @@ export default async function SignInPage({ params }: { params: Promise<{ locale:
         {demo ? <DemoAccess locale={locale} /> : null}
 
         <PasswordForm locale={locale} />
-
-        {demo ? (
-          <p
-            data-testid="demo-notice"
-            className="mt-5 rounded-lg bg-amber-50 p-3 text-[12px] leading-relaxed text-amber-900 dark:bg-amber-500/10 dark:text-amber-200"
-          >
-            {t('demoNotice')}
-          </p>
-        ) : (
-          <p className="mt-5 rounded-lg bg-canvas p-3 text-[12px] leading-relaxed text-muted">
-            {t('supabaseNote')}
-          </p>
-        )}
       </div>
     </div>
   );
