@@ -5,6 +5,7 @@ import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations } from 'next-intl/server';
 import { cookies } from 'next/headers';
 import { Cairo, Inter } from 'next/font/google';
+import { Analytics } from '@vercel/analytics/next';
 import { routing } from '@/i18n/routing';
 import { AppShell } from '@/components/layout/app-shell';
 import { getCurrentUserOrNull } from '@/lib/auth/session';
@@ -20,6 +21,14 @@ const cairo = Cairo({ subsets: ['arabic', 'latin'], variable: '--font-cairo', di
  * whichever account happened to render first.
  */
 export const dynamic = 'force-dynamic';
+
+/**
+ * Web Analytics only has a script to serve on Vercel: anywhere else the tag
+ * would point at a route that does not exist, so it is mounted only there and
+ * a local run stays quiet. It is still inert until Web Analytics is enabled for
+ * the project in the Vercel dashboard.
+ */
+const onVercel = process.env.VERCEL === '1';
 
 /** The browser chrome follows the brand teal on mobile. */
 export const viewport: Viewport = { themeColor: '#0B8A80' };
@@ -88,6 +97,7 @@ export default async function LocaleLayout({
             {children}
           </AppShell>
         </NextIntlClientProvider>
+        {onVercel ? <Analytics /> : null}
       </body>
     </html>
   );
