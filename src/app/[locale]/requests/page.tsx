@@ -15,6 +15,7 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { RequestFilters } from '@/components/records/filters';
 import { RequestsTable } from '@/components/records/table';
 import { Pagination } from '@/components/records/pagination';
+import { ExportButton } from '@/components/records/export-button';
 import { IconPlus } from '@/components/ui/icons';
 
 export default async function RequestsPage({
@@ -60,18 +61,18 @@ export default async function RequestsPage({
           <>
             {canExport ? (
               <div className="flex items-center gap-1.5">
-                <a
+                <ExportButton
                   href={exportHref('csv')}
+                  label={t('export')}
+                  fallbackName={`sijil-requests-${new Date().toISOString().slice(0, 10)}.csv`}
                   className="rounded-lg border border-line bg-surface px-2.5 py-2 text-[12.5px] font-medium text-fg-3 shadow-sm transition hover:border-line-strong hover:text-fg"
-                >
-                  {t('export')}
-                </a>
-                <a
+                />
+                <ExportButton
                   href={exportHref('excel')}
+                  label={t('exportExcel')}
+                  fallbackName={`sijil-requests-${new Date().toISOString().slice(0, 10)}.xlsx`}
                   className="rounded-lg border border-line bg-surface px-2.5 py-2 text-[12.5px] font-medium text-fg-3 shadow-sm transition hover:border-line-strong hover:text-fg"
-                >
-                  {t('exportExcel')}
-                </a>
+                />
               </div>
             ) : null}
             {canWrite ? (
